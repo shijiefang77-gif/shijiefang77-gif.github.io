@@ -1,0 +1,613 @@
+(()=>{
+'use strict';
+
+const file=name=>'media/'+name;
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const ext=(url,name)=>'<a href="'+url+'" rel="noreferrer noopener" target="_blank">'+name+'</a>';
+const email='shijiefang77@gmail.com',bili='https://space.bilibili.com/31283995/';
+const copy={
+ replay:['重播','Replay'],watchMore:['浏览作品','Browse films'],
+ home:['首页','Home'],works:['作品','Films'],about:['简历','Résumé'],contact:['联系','Contact'],
+ role:['AI 影像  /  导演  /  摄影','AI FILMMAKER  /  DIRECTOR  /  DP'],watch:['播放 Showreel','Play showreel'],
+ more:['全部作品','All films'],timeline:['实拍时间轴','Explore the reel'],tip:['拖动胶片预览画面','Drag the filmstrip to preview'],playAt:['从这里播放','Play from here'],selected:['精选作品','Selected work'],selectedsub:['SELECTED WORK',''],
+ back:['向前浏览','Scroll back'],forward:['向后浏览','Scroll forward'],prior:['上一部','Previous film'],after:['下一部','Next film'],close:['关闭','Close']
+};
+const cat=[['全部','All'],['AI 影像','AI films'],['商业广告','Commercials'],['纪录片','Documentary'],['社交短片','Social'],['作品集','Showreel']];
+const works=[
+ ['haze',[1,4],'00:56',['看不到','Can’t See'],['全 AI 音乐短片 · 竖屏','Full AI music video · Vertical'],['全 AI 制作','Fully AI-generated'],['从烟霾中的教室到家里的卧室，飞起的试卷、手机和防毒面具跟着歌词依次出现。','Haze fills the classroom and loose paper swirls through the air. The scene shifts to a bedroom, a phone and a gas mask.']],
+ ['future',[1],'00:15',['长大以后','When I Grow Up'],['全 AI 短片','Full AI short'],['全 AI 制作','Fully AI-generated'],['一束顶光下，男孩抬头，望见戴着同一顶帽子的摄影师。两个年龄，一次对视。','Under a single light, a boy looks up at a cameraman wearing the same cap. Two ages meet in one glance.']],
+ ['crowd',[1],'00:32',['人群','The Crowd'],['全 AI 短片','Full AI short'],['全 AI 制作','Fully AI-generated'],['镜头从一个人的脸退到整齐排列的人群。一个动作传到后排，几百件条纹衫连成一片。','The camera pulls back from a single face to rows of striped shirts. A movement travels from the front row to the back.']],
+ ['stage',[1,4],'00:15',['聚光灯下','In the Spotlight'],['全 AI 短片 · 竖屏','Full AI short · Vertical'],['全 AI 制作','Fully AI-generated'],['镜头推近看台上的一张脸，转到人物背后。顺着他的视线，舞台上的另一张脸渐渐清晰。','A close-up in the stands gives way to an over-the-shoulder view. Across the crowd, another face comes into focus.']],
+ ['breath',[2],'01:21',['出口成香','A Breath of Freshness'],['品牌广告','Commercial'],['导演、分镜与剪辑 · 主创','Direction, storyboards and editing · Lead creator'],['借一场电影院里的约会，把难以开口的尴尬拍成一支牙膏广告。用对视、反应和停顿铺垫最后的反转。2022 年 7 月获第 14 届全国大学生广告艺术大赛云南赛区一等奖。','A cinema date turns into an awkward test of fresh breath. Glances and pauses set up the final reveal. First prize in the Yunnan division of the 14th National College Student Advertising Art Competition.']],
+ ['noir',[1,2],'00:35',['NOIR NOODLES','NOIR NOODLES'],['AI 概念广告 · 三部曲','AI spec campaign · Three films'],['独立创作 · UKM 硕士实践项目','Independent production · UKM master’s project'],['同一款虚构产品，三次拍摄构想。把杯身文字、面条被提起的动作和切镜前后的构图放在一起比较，观察生成画面在哪些地方失去连续性。','Three takes on a fictional noodle brand. Compare the label, the lift of the noodles and the framing across cuts to see where AI-generated shots lose continuity.']],
+ ['laos',[3],'03:13',['6·26 国际禁毒论坛','June 26 Forum'],['老挝 · 论坛开幕片','Laos · Opening film'],['项目经理、导演 · 论坛官方开幕片','Project manager & director · Official opening film'],['从跨境合作的背景进入当地村落，跟随种植户走进田间。影片把实地调研、人物访谈和区域合作的背景放在同一条叙事线上，用于论坛开幕。','The film follows growers into their fields in Laos. Location research and interviews with growers bring the regional cooperation programme down to a human scale.']],
+ ['festival',[3],'01:22',['景颇目瑙纵歌节','Manau Festival'],['人文纪录 · 节选','Cultural documentary · Excerpt'],['云南 · 节庆影像','Yunnan · Festival film'],['翻动的书页引出云南山间的村落。镜头越过云海，来到舞场上方，队伍在俯拍中汇成流动的曲线。','A turning page leads into the hills of Yunnan. Aerial views of the dance ground reveal patterns made by the moving crowd.']],
+ ['river',[3],'02:28',['大河安澜','Along the Mekong'],['电视纪录片 · 节选','TV documentary · Excerpt'],['剪辑（实习）','Editor (intern)'],['河流连接沿岸的城镇和村庄。航拍交代空间，采访和田间的劳动把视线带回具体的人。此处选取原片中的一段。','Aerial views trace the river between towns and villages. Interviews and scenes of work in the fields bring the focus back to the people living along its banks.']],
+ ['reel',[5,2,3],'02:00',['实拍作品集锦','Live-action reel'],['品牌、人物与现场','Brands, people and live events'],['导演、摄影与后期 · 分项目参与','Direction, camera and post across selected projects'],['从汽车漆面的反光到网球场上的发球，再到舞台演出现场。选择章节可跳到对应片段。','From light on a car bonnet to a tennis serve and a live performance. Jump to a sequence using the chapter links.']],
+].map(([id,cats,time,title,type,role,desc])=>({id,cats,time,title,type,role,desc}));
+const byId=id=>works.find(w=>w.id===id),intro=$('#intro'),viewer=$('#viewer'),film=$('#film'),reach=$('#reach'),rail=$('#rail');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let en=0,filter=0,current='',part=1,page='',paused=reduce,order=[],lastTile=null;
+const say=(zh,eng)=>en?eng:zh,txt=t=>t[en],label=(el,s)=>{el.setAttribute('aria-label',s);el.title=s};
+const media=(id,p=1)=>id==='noir'&&p>1?'noir'+p:id;
+const poster=id=>id, vertical=id=>['stage','haze'].includes(id);
+works.sort((a,b)=>'haze noir laos future breath crowd festival stage river reel'.indexOf(a.id)-'haze noir laos future breath crowd festival stage river reel'.indexOf(b.id));
+const cover=id=>file(({haze:'classroom',stage:'stage-cover'}[id]||id)+'.jpg');
+let activeTile=null;
+function stopTiles(){if(activeTile)activeTile()}
+function tile(w){
+ const b=document.createElement('article');b.className='tile'+(vertical(w.id)?' tall':'');b.dataset.film=w.id;
+ const title=txt(w.title),sub=txt(w.type),src=cover(w.id);
+ const watch=say('播放','Play ')+title,info=say('项目详情','Details');
+ b.innerHTML='<button class="frame" data-film="'+w.id+'" aria-label="'+watch+'"><img src="'+src+'" alt="" loading="lazy" draggable="false"><span class="hoverplay">'+icon('play')+'</span><time class="duration">'+w.time+'</time><i class="previewLine"></i></button><a class="tileCaption" href="#project/'+w.id+'" aria-label="'+title+' · '+info+'"><span><span class="label">'+title+'</span><span class="sub">'+sub+'</span></span><span class="creditRole">'+txt(w.role)+'</span><span class="toInfo"><span>'+info+'</span>'+icon('next')+'</span></a>';
+ let timer,v;
+ const stop=()=>{clearTimeout(timer);if(v){v.pause();v.removeAttribute('src');v.load();v.remove();v=null}b.classList.remove('previewing');if(activeTile===stop)activeTile=null};
+ const start=()=>{
+  if(reduce||document.hidden||viewer.open||finder.open||rail.classList.contains?.('dragging'))return;
+  stopTiles();activeTile=stop;
+  timer=setTimeout(()=>{
+   v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src=file(w.id+'-p.mp4');
+   const preview=v;v.onplaying=()=>{if(v!==preview)return;v.classList.add('ready');b.classList.add('previewing')};
+   v.ontimeupdate=()=>{if(v)b.style.setProperty('--preview',(v.currentTime/(v.duration||1))||0)};
+   b.firstChild.append(v);v.play().catch(()=>{if(v===preview)stop()})
+  },180)
+ };
+ b.onpointerenter=e=>{if(e.pointerType==='mouse')start()};b.onpointerleave=stop;
+ b.onfocusin=e=>{if(e.target.matches(':focus-visible'))start()};b.onfocusout=stop;
+ b.onclick=e=>{stop();if(e.target.closest('a'))e.stopPropagation()};b.ondragstart=()=>false;
+ return b
+}
+const proof=()=>[
+ ['jaspers',say('单条破 100 万','1M+ views each'),say('3 支 AI 改歌短片，其中 2 支超过 150 万播放','Three AI music parodies, two of them past 1.5 million')],
+ ['noir',say('硕士 GPA 3.8','Master’s GPA 3.8'),say('UKM 创意媒体技术在读，研究 AI 商业视频','In progress at UKM, Creative Media Technology, researching AI commercials')],
+ ['film1',say('2 部贺岁电影','2 feature films'),say('《一路金喜》《黄金囍事》，2027 年贺岁片','Camera, aerials and behind the scenes, for release in 2027')],
+ ['laos',say('官方开幕片','Official opener'),say('老挝 6·26 国际禁毒论坛，项目经理兼导演','June 26 Forum in Laos, managed and directed')],
+].map(([id,big,small])=>'<a href="#project/'+id+'"><b>'+big+'</b><span>'+small+'</span></a>').join('');
+const degree=()=>'<div class="degree"><h3>'+say('创意媒体技术硕士','Master of Creative Media Technology')+'</h3><p class="uni">'+say('马来西亚国民大学（UKM）· 在读','Universiti Kebangsaan Malaysia (UKM) · In progress')+'</p><dl><div><dt>GPA</dt><dd>3.8<small> / 4.0</small></dd></div><div><dt>'+say('预计毕业','Expected')+'</dt><dd>2027.02</dd></div></dl><p>'+say('研究 AI 商业视频在语义、视觉与时间上的一致性：找出失败的镜头，再用分镜、视觉参考和提示词修正。','Research on semantic, visual and temporal consistency in AI commercials: finding the shots that fail, then fixing them through storyboards, references and prompt revision.')+'</p></div>';
+const steps=()=>'<ol class="steps">'+[
+ ['脚本与分镜','Script and boards','改编、歌词与画面设计','Adaptation, lyrics and visual design'],
+ ['参考与关键帧','References','定下人物、产品和光线','Set the character, product and light'],
+ ['提示词','Prompts','编写，并按结果修订','Write, test and revise'],
+ ['镜头生成','Shots','生成与筛选动态镜头','Generate and select moving shots'],
+ ['对口型','Lip-sync','人声与口型衔接','Match voice and mouth'],
+ ['成片','Finish','剪辑、调色与交付','Edit, colour and delivery']
+].map(([z,e,a,b])=>'<li><b>'+say(z,e)+'</b><span>'+say(a,b)+'</span></li>').join('')+'</ol>';
+const kit=()=>'<div class="kit"><p><b>'+say('已用于商业项目','Used in commercial work')+'</b>'+say('即梦、可灵、Higgsfield','Jimeng, Kling, Higgsfield')+'</p><p><b>'+say('可独立使用或已试用','Working knowledge or tested')+'</b>Midjourney, ComfyUI, Seedance, Runway, Veo, Sora, Stable Diffusion, Flux, Nano Banana, ElevenLabs, HeyGen</p></div>';
+const lab=()=>'<div class="rowtitle"><h2><span>'+say('AI 影像与硕士研究','AI film and research')+'</span></h2><a class="labLink" href="#project/noir">'+say('研究项目','The project')+'</a></div><div class="labTop"><div>'+degree()+kit()+'</div><div class="labFilms">'+[[0,'00:35'],[1,'00:30'],[2,'00:32']].map(([i,t])=>'<button data-film="noir" data-episode="'+(i+1)+'" aria-label="'+say('播放','Play ')+'NOIR NOODLES '+(i+1)+'"><img loading="lazy" alt="" src="'+file('still-noir'+i+'.jpg')+'"><span>'+icon('play')+t+'</span></button>').join('')+'<p>'+say('硕士实践项目 NOIR NOODLES：同一款虚构产品，三支 AI 广告','Master’s project NOIR NOODLES: one fictional product, three AI commercials')+'</p></div></div>'+steps();
+function arrows(){
+ const pitch=rail.children[1]?.offsetLeft-rail.children[0]?.offsetLeft;
+ const at=pitch?Math.max(0,Math.round(rail.scrollLeft/pitch)):0;
+ const end=Math.min(works.length,at+(pitch?Math.max(1,Math.round(rail.clientWidth/pitch)):4));
+ $('#railCount').textContent=String(at+1).padStart(2,'0')+'–'+String(end).padStart(2,'0')+' / '+works.length;
+
+ const r=$('#railBar');r.style.width=100*rail.clientWidth/Math.max(rail.scrollWidth,1)+'%';r.style.transform='translateX('+100*rail.scrollLeft/Math.max(1,rail.clientWidth)+'%)';
+ $('#back').disabled=rail.scrollLeft<3;
+ $('#forward').disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-3;
+}
+rail.onscroll=arrows;window.addEventListener('resize',arrows);
+for(const [id,dir] of [['back',-1],['forward',1]])$('#'+id).onclick=()=>{
+ const cards=rail.children;
+ rail.scrollBy({left:dir*(cards[1].offsetLeft-cards[0].offsetLeft)*(innerWidth>900?2:1),behavior:reduce?'instant':'smooth'})
+};
+function posts(){
+ const entries=[
+ ['HAZE',say('全 AI 制作 · Instagram 发布版','Full AI production · Instagram'),'Instagram','https://www.instagram.com/reel/DebvVMtiaLy/'],
+ [say('包栈 × Jaspers · 第二集','B.O.D × Jaspers · Part 2'),say('竖屏品牌短片 · 拍摄与剪辑','Vertical commercial · Camera and editing'),'TikTok','https://www.tiktok.com/@baoyagu/video/7714680554527919368'],
+ [say('包栈 × Jaspers · 第三集','B.O.D × Jaspers · Part 3'),say('竖屏品牌短片 · 拍摄与剪辑','Vertical commercial · Camera and editing'),'TikTok','https://www.tiktok.com/@baoyagu/video/7716483411770101000']
+ ];
+ return '<h3>'+say('艺人合作 · 原平台观看','Artist collaborations · Original posts')+'</h3>'+entries.map(([name,role,network,link])=>'<a class="listline" href="'+link+'" target="_blank" rel="noopener noreferrer"><b>'+name+'</b><span>'+role+'</span><small>'+network+'</small></a>').join('')
+}
+function chaptersSection(){
+ const list=[['car',12,'理想汽车','Li Auto','产品摄影与后期','Camera and post'],['tennis',33,'昆明网球俱乐部','Yuhan Tennis Club','项目经理、导演','Project manager and director'],['wedding',99,'婚礼纪实','Wedding film','现场影像','Live event']];
+ return '<h3>'+say('实拍集锦 · 章节','Live-action reel · Chapters')+'</h3><div class="chapters">'+list.filter(([art])=>filter!==2||art!=='wedding').map(([art,sec,zh,eng,a,b])=>'<button class="tile" data-film="reel" data-at="'+sec+'"><span class="frame"><img loading="lazy" alt="" src="'+file(art+'.jpg')+'"><span class="duration">'+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+'</span><span class="hoverplay">'+icon('play')+'</span></span><span class="label">'+say(zh,eng)+'</span><span class="sub">'+say(a,b)+'</span></button>').join('')+'</div>'
+}
+function catalog(){
+ stopTiles();
+ $('#filters').replaceChildren(...cat.map((c,i)=>{
+  const b=document.createElement('button');b.textContent=txt(c);b.className=i===filter?'chosen':'';b.setAttribute('aria-pressed',String(filter===i));b.onclick=()=>{filter=i;catalog();$('#filters').children[i].focus({preventScroll:true})};return b
+ }));
+ $('#catalog').replaceChildren(...[byId('reel'),...works.filter(w=>w.id!=='reel')].filter(w=>!filter||w.cats.includes(filter)).map(tile));
+ $('#social').innerHTML=(filter===0||filter===2?chaptersSection():'')+(filter===0||filter===4?posts():'');
+ $('#social').style.marginTop=filter===4?'0':''
+}
+const moments={"haze": [2.4, 23, 48.5], "reel": [9, 39, 93], "car": [10.9, 12, 14.3], "tennis": [34, 38.6, 40.1], "laos": [60, 110, 183], "breath": [4, 17, 28], "festival": [54, 66, 73], "river": [44, 81, 118], "stage": [1, 7.6, 11], "future": [2.7, 7, 12], "crowd": [5, 17, 28], "noir": [2.25, 13, 17.8]};
+const cases=(language=en)=>{
+const S=(zh,eng)=>language?eng:zh,txt=pair=>pair[language];
+return [
+['haze','AI','00:56',S('看不到','Can’t See'),S('全 AI 音乐短片','All-AI music short'),S('教室被烟霾笼罩，学生戴上防毒面具。镜头转进卧室，校服、手机和飞起来的试卷把两个空间连在一起。','Haze fills a classroom. A student reaches for a gas mask. A uniform, a phone and loose sheets of paper carry the story into a bedroom.'),S('全 AI 制作。人物在教室与卧室间切换，近景表情、嘴型和蓝白歌词字幕跟随歌曲节奏。','Fully AI-produced. Facial expressions, lip movements and blue-and-white lyric captions follow the song across two settings.'),''],
+['jaspers','music','2025.09 —',S('赖宇涵 · 改歌系列','Jaspers Lai · Music parodies'),S('歌曲改编与视频制作','Music adaptation & production'),S('为艺人赖宇涵（暴牙菇）制作三支 Instagram 音乐短片。艺人提供实拍对嘴画面，歌曲与影像围绕这段表演展开。','Three Instagram shorts built around live-action lip-sync performances by entertainer Jaspers Lai.'),S('方世杰独立改编歌词、完成 AI 编曲，设计脚本与画面，生成动态镜头，再将表演与音乐对齐，完成剪辑和调色。','Shijie adapted the lyrics, arranged the music with AI, wrote the scripts, designed and generated the shots, synced the performance, edited and graded the films.'),S('截至 2026 年 10 月 23 日，三支短片的单条播放量均超过 100 万，其中两支超过 150 万。','By 23 October 2026, all three videos had passed one million views each. Two had passed 1.5 million.')],
+['laos','doc','2024.06',S('6·26 国际禁毒论坛','June 26 Forum'),S('项目经理、导演','Project manager & director'),S('在老挝实地调研，为国际禁毒论坛制作开幕纪录片。沿着湄公河进入村落和农田，讲述种植户的生活与区域合作。','A documentary made on location in Laos for an international forum. It follows the Mekong into villages and farmland, connecting growers’ lives with regional cooperation.'),S('从实地调研材料中梳理故事主线，担任项目经理和导演，统筹后期制作。','Directed the film, led field research, developed the narrative and supervised how interviews and location footage came together in post.'),S('成片获选为论坛官方开幕影片。','Selected as the forum’s official opening film.')],
+['film1','cinema','2027', '一路金喜',S('第三摄像、无人机摄影、幕后记录','Camera C, aerial cinematography & BTS'),S('赖宇涵首次执导的贺岁电影，由晟创娱乐出品，Filmforce Studio 联合制作。','A festive feature directed by Jaspers Lai, produced by SunStrong Entertainment with Filmforce Studio.'),S('剧组拍摄期间兼任三个岗位。负责第三机位的地面拍摄，为正片拍摄无人机画面，同时记录片场幕后。','Operated the third camera on the ground, captured aerial footage for the feature and documented production behind the scenes.'),S('2027 年贺岁片，尚未上映。','Upcoming 2027 release.')],
+['film2','cinema','2027','黄金囍事',S('幕后摄影','Behind-the-scenes camera'),S('马来西亚与香港合拍的贺岁喜剧，由东方影业及 Enotech Films 出品。','A Malaysian–Hong Kong festive comedy from 东方影业 and Enotech Films.'),S('负责片场幕后摄影，记录电影制作现场与剧组工作过程。','Captured behind-the-scenes footage of the production and the crew at work.'),S('2027 年贺岁片，尚未上映。','Upcoming 2027 release.')],
+['noir','AI','UKM','NOIR NOODLES',S('独立创作、硕士研究','Independent production & research'),S('以同一款虚构食品品牌为主角，制作三支 AI 概念广告。三次创作都需要让包装文字、食物外观和人物动作在不同镜头中保持一致。','Three AI concept ads for a fictional noodle brand explore how packaging, food and movement stay consistent between shots.'),S('设计分镜与视觉参考，生成和筛选镜头，修订提示词并完成剪辑。研究记录了包装文字漂移、动作中断等问题，以及每次调整对成片的影响。','Designed boards and references, generated and selected shots, revised prompts and edited the films. The research tracked label drift and broken motion across revisions.'),S('三支独立成片，点开三个画面可分别观看。','Three individual films. Each frame opens a different one.')],
+['breath','brand','01:21',S('出口成香','A Breath of Freshness'),S('导演、分镜与剪辑','Director, storyboard artist & editor'),S('一支以电影院约会为背景的牙膏广告。两个人坐得越近，开口说话就越尴尬。','A toothpaste commercial set on a cinema date. As two people move closer together, speaking becomes increasingly awkward.'),S('担任主创，负责导演、分镜设计与剪辑。通过两人视线的变化、反应镜头与停顿安排笑点。','Lead creator responsible for direction, storyboards and editing. Changes of eyeline, reaction shots and pauses set up the reveal.'),S('2022 年 7 月获第 14 届全国大学生广告艺术大赛云南赛区一等奖。','First prize, Yunnan division of the 14th National College Student Advertising Art Competition.')],
+['concert','music','2026.05',S('任贤齐《齐迹 2026》汕头站','Richie Jen · Shantou'),S('演唱会宣发与幕后制作','Concert promotion & BTS'),S('2026 年 5 月 22 日至 24 日，与演唱会主办方合作，为汕头站制作社交媒体内容。','Worked with the concert organiser in Shantou from 22 to 24 May 2026 to produce social coverage of the tour.'),S('现场拍摄演唱会宣发内容与幕后花絮，完成后期制作。','Shot promotional material and backstage footage on location and handled post-production.'),S('交付两支成片，发布于赖宇涵的 Instagram 账号。','Two finished videos published on Jaspers Lai’s Instagram.')],
+['car','brand','2023.04',S('理想汽车','Li Auto'),S('产品摄影与后期','Product cinematography & post'),S('云南拍摄的汽车品牌推广项目。公路上的车身从画面一端驶向另一端，随后切到前灯和漆面细节。','An automotive campaign in Yunnan. An overhead road shot gives way to close details of the front light and bodywork.'),S('与汽车营销团队合作，负责产品画面的拍摄与后期制作。','Worked with the automotive marketing team on product cinematography and post-production.'),S('作品集收录品牌推广片段，可直接跳至汽车镜头。','An excerpt is available in the showreel.')],
+['tennis','brand','2023.05',S('昆明网球俱乐部','Kunming Yuhan Tennis Club'),S('项目经理、导演','Project manager & director'),S('为昆明网球俱乐部拍摄宣传片。俯拍球场的色块与线条，再贴近球员，呈现挥拍与移动。','A promotional film for a tennis club in Kunming. Overhead court patterns give way to players’ footwork and swings.'),S('负责项目管理与导演工作，独立完成创意构思、主体拍摄和最终剪辑。','Managed and directed the project, developing the concept, shooting the principal footage and editing the final film.'),S('作品集收录网球场与球员片段。','The reel includes an excerpt from the club film.')],
+['nesh','brand','2025.10 / 12','Nesh',S('品牌摄像与后期','Commercial camera & post'),S('为马来西亚饮水机品牌 Nesh 制作社交媒体宣传内容。','Social media campaigns for water dispenser brand Nesh in Malaysia.'),S('在 2025 年 10 月和 12 月分两批完成产品拍摄，负责素材剪辑与后期制作。','Handled product cinematography, editing and post across two batches in October and December 2025.'),S('交付两批面向社交媒体的品牌宣传内容。','Two batches of brand content delivered for social media.')],
+['mcd','brand','2025.11','McDonald’s',S('现场摄像与制作协调','Camera & production coordination'),S('麦当劳马来西亚商业短片拍摄。','A commercial short for McDonald’s in Malaysia.'),S('负责现场摄影机操作，并与制作团队协调拍摄后勤。','Operated the camera on set and coordinated shoot logistics with the production team.'),''],
+['hazeSocial','AI','Instagram',S('每天一首，把 HAZE 赶走','HAZE · Instagram'),S('AI 影像、口型同步与后期','AI images, lip-sync & post'),S('赖宇涵的 HAZE 主题社媒视频，原平台发布标题为《可是你需要上班！每天一首，把 HAZE 赶走》。','An all-AI social video for Jaspers Lai about the haze, published on Instagram.'),S('独立生成画面和动态镜头，完成 AI 对口型、剪辑及后期输出。','Independently generated images and motion, created the lip-sync and handled editing and delivery.'),S('在 Instagram 查看原始发布内容。','View the original Instagram post.')],
+['bts','music','2026',S('赖宇涵 · 贺岁歌曲幕后','Jaspers Lai · Music BTS'),S('幕后摄影','Behind-the-scenes camera'),S('拍摄《Lucky Lucky Happy Happy》与《HORSEH》两首贺岁歌曲的个人幕后素材。','Behind-the-scenes coverage of Lucky Lucky Happy Happy and HORSEH.'),S('跟随赖宇涵在歌曲拍摄现场记录表演及幕后过程。','Filmed Jaspers Lai on set during the two music productions.'),''],
+['river','doc','02:28',S('大河安澜','Along the Mekong'),S('剪辑实习','Editing intern'),S('电视纪录片从河流与城镇的空间关系，转向沿岸居民的日常生活。','A television documentary moving from riverside towns into the daily lives of residents.'),S('以实习剪辑身份参与后期制作。播放器内可查看原片片尾署名。','Contributed to post-production as an editing intern. The end credit is available in the player.'),''],
+['festival','doc','01:22',S('景颇目瑙纵歌节','Manau Festival'),S('人文纪录 · 节选','Cultural documentary excerpt'),S('书页翻开，镜头越过云雾中的群山，来到舞场上空。人群沿着弯曲的队列前进。回到地面，能看清舞步和服饰。','A page turns, revealing cloud-covered hills and then a dance ground. Overhead patterns resolve into individual steps and costumes.'),S('片段呈现节庆场面的航拍全景与地面人群，记录云南景颇族目瑙纵歌节。','The excerpt combines aerial and ground views of the Jingpo festival in Yunnan.'),''],
+['paint','brand','2023.03',S('防水涂料广告','Waterproof coating'),S('导演与摄像','Director & camera'),S('云南防水涂料品牌的产品演示广告。','A product demonstration for a waterproof coating brand in Yunnan.'),S('负责导演和摄像，将产品实拍演示与数字视觉效果结合，呈现涂料性能。','Directed and shot the product demonstration, combining live footage and visual effects to show how the coating works.'),''],
+['travel','brand','2026.01',S('旅行与生活方式','Travel & lifestyle'),S('摄影摄像、制作支持','Camera & production support'),S('在马来西亚制作的旅行与生活方式宣传内容。','A travel and lifestyle promotion shot in Malaysia.'),S('参与摄影摄像和制作执行，配合剪辑组织旅行场景与生活细节。','Contributed photography, camera work and production support for the lifestyle edit.'),''],
+['fraud','doc','2025',S('反诈公益片','Anti-fraud campaign'),S('联合导演、摄像与后期','Co-director, camera & post'),S('在云南留白文化传播实习期间，参与云南广播电视台合作的反诈公益项目。','A public information campaign with Yunnan TV during an internship at Liubai.'),S('参与脚本策划，联合执导并完成现场拍摄，参与后期叙事剪辑。','Contributed to the script, co-directed the production, shot on location and worked on the edit.'),''],
+...['crowd','stage','future'].map(k=>{const w=byId(k);return [k,'AI',w.time,txt(w.title),txt(w.type),txt(w.desc),S('全 AI 制作。','Fully AI-generated.'),S('完整短片','Full short film')+' · '+(vertical(k)?'9:16':'16:9')]}),
+['bao','brand','TikTok',S('包栈 × Jaspers','B.O.D × Jaspers'),S('拍摄与剪辑','Camera & editing'),S('以艺人出镜和试吃为主线的竖屏餐饮短片。','Vertical food videos featuring Jaspers Lai tasting products on camera.'),S('拍摄人物对话、食物和反应镜头，剪辑成适合竖屏观看的品牌短片。','Shot the dialogue, products and reactions and edited the sequences for vertical viewing.'),S('第二集与第三集可在 TikTok 观看。','Episodes two and three are available on TikTok.')],
+['reel','reel','02:00','Showreel',S('导演、摄影与后期','Direction, camera & post'),S('一组实拍项目，包含品牌广告、运动、演出、纪录片和婚礼。','A selection of brand, sports, performance, documentary and wedding work.'),S('方世杰按项目分别担任导演、摄影和后期制作。','Shijie contributed direction, camerawork and post-production across different projects.'),S('原版作品集。','Original reel.')+' · 1920 × 1080']
+] };
+const notes={
+haze:[
+ ['一句歌词，两个笑点','One line, two jokes','第一遍唱“看不到”，是烟霾遮住了教室；试卷飞起来以后，同一句变成了作业也看不到。前半段用近景保证嘴型清楚，再切到俯拍，空课桌和散落的试卷才一起出现。','The first “can’t see” is about haze filling the room. Once the papers take off, it is about the homework. Close-ups keep the lips readable before a high angle reveals the empty desks.']],
+jaspers:[
+ ['真人表演 + 生成画面','Live performance, generated world','艺人只拍对嘴，其余独立完成：先改词，让笑点落在节拍上；再把歌词分成“真人出镜”和“生成镜头”两类；最后按人声剪接，既对准发音，也给观众留出看懂笑点的时间。','Jaspers filmed the lip-sync. Shijie rewrote the lyrics so the jokes land on the beat, split the lines between performance and generated shots, then cut everything to the vocal.'],
+ ['数据口径','About the numbers','播放量只统计这三支真人出镜的改歌短片，不含全 AI 作品。','View counts cover these three live-performance videos only, not the fully generated work.']],
+laos:[
+ ['把议题落到人身上','From policy to people','三分钟要讲清一项跨国议题。影片从边境巡逻和农田拍起，逐步收到种植户一家的生计，让区域合作有具体的面孔。','Three minutes to explain a cross-border issue. The film starts with river patrols and farmland, then narrows to growers and their livelihoods.']],
+noir:[
+ ['三支片子，一套方法','Three films, one method','第一支建立流程，把失败样本整理成九条制作指南；第二支重点检查夹面动作在切镜前后是否连贯；第三支回到包装，检查杯身文字在不同景别里是否一致。','Film 01 set up the process and turned failed takes into nine production guidelines. Film 02 tested whether the noodle lift stays continuous across cuts. Film 03 returned to the pack to check the label at every shot size.'],
+ ['怎么复核','Review','生成前固定视觉参考，生成时逐镜比对，成片后连续回看。问题按语义、视觉、时间三类记录。','References are fixed before generation, compared shot by shot, then reviewed in sequence. Issues are logged as semantic, visual or temporal.']],
+breath:[
+ ['让看不见的口气被看见','Making bad breath visible','口气拍不出来，但反应可以。从买票、落座到凑近说话，两个人的距离一点点缩短，观众先看到对方的表情，才明白尴尬从哪来。全片使用 RED 电影机拍摄。','You can’t film bad breath, but you can film a reaction. The distance between two people closes from ticket window to whisper, and the face gives it away first. Shot on RED.']],
+crowd:[
+ ['控制一群人的动作','Directing a generated crowd','难点在群体动作。前后排依次俯身，条纹的方向跟着变化，所以不同步的地方一眼就能看出来。','The hard part is the group. Rows bend in turn and the stripes shift with them, so any figure out of sync shows immediately.']],
+future:[
+ ['同一顶帽子','The same cap','男孩和摄影师戴着同一顶帽子，站在同一束顶光下。直到最后一个镜头，摄影机和无人机才清晰，观众这时才知道他长大以后做了什么。','The boy and the cameraman share a cap and a single top light. The camera and drone only come into focus in the last shot, which tells you what he grew up to do.']]
+};
+const employers=[
+[['云南留白文化传播有限公司','Yunnan Liubai Culture Communication'],['编导、摄像与后期实习','Production intern'],'2025.01 – 2025.05',
+ ['联合执导并拍摄与云南广播电视台合作的反诈公益片，从脚本策划、现场掌机到后期剪辑全程参与。','Co-directed and shot an anti-fraud film made with Yunnan TV, from script planning and camera to the edit.'],'fraud',['反诈公益片','Anti-fraud campaign']],
+[['云南广播电视台国际频道','Yunnan TV International'],['编导、摄像与后期','Direction, camera & post'],'2023.12 – 2024.12',
+ ['面向国际观众制作新闻与纪录片，负责选题策划、实地拍摄、剪辑和成片输出。','Planned, shot, edited and delivered news and documentaries for international audiences.'],'river',['大河安澜 · 节选与片尾署名','Along the Mekong · Excerpt and credit']],
+[['云南噪影文化传播','Yunnan Zaoying Culture Communication'],['摄像与后期实习','Camera & post-production intern'],'2023.06 – 2023.12',
+ ['参与汽车、电子和教育行业的商业视频，承担拍摄、素材整理、剪辑，以及二维、三维元素与实拍的合成。','Commercial videos for automotive, electronics and education clients: camera, media management, editing, and compositing 2D and 3D elements with live action.']],
+[['云南发条文化传播','Yunnan Fatiao Culture Communication'],['编导、摄像与后期实习','Production intern'],'2023.01 – 2023.06',
+ ['用 Blender 搭建场景做拍摄预演，并参与纪录片和公益广告的三维动画与视效合成。','Built Blender previs for shoots, and worked on 3D animation and effects for documentaries and public service films.']]
+];
+function paragraph(x){return '<section><h4>'+say(x[0],x[1])+'</h4><p>'+say(x[2],x[3])+'</p></section>'}
+function jobRows(){
+ return employers.map(([name,role,date,text,key,link],i)=>'<details class="job" '+(!i?'open':'')+'><summary class="listline"><b>'+txt(name)+'</b><span>'+txt(role)+'</span><small>'+date+'</small></summary><div class="jobText"><p>'+txt(text)+'</p></div>'+(key?'<div class="jobLinks"><a href="#project/'+key+'">'+txt(link)+icon('next')+'</a></div>':'')+'</details>').join('')
+}
+const cueMap={
+ haze:[[2,'教室','Classroom'],[23,'试卷','Papers'],[28,'卧室','Bedroom'],[48.7,'防毒面具','Gas mask']],
+ breath:[[11,'售票窗','Ticket office'],[32,'影院','Cinema'],[66,'场景转换','Scene change']],
+ laos:[[60,'实地场景','Location'],[118,'人物采访','Interview'],[138,'学校','School'],[160,'市场','Market']],
+ festival:[[14,'翻页','Pages'],[54,'云海','Clouds'],[66,'舞场','Festival']],
+ river:[[26,'河岸','Riverside'],[58,'脚步','Footsteps'],[72,'称重','Weighing'],[123,'黄昏','Dusk']],
+ stage:[[1,'正面','Face'],[6,'肩后','Over the shoulder'],[11,'舞台','Stage']],
+ future:[[2,'男孩','Boy'],[6,'对视','Eyelines'],[12,'摄影师','Cameraman']],
+ crowd:[[1,'近景','Close-up'],[7,'队列','Formation'],[26,'群体动作','Movement']],
+ tennis:[[34,'俯拍','Aerial'],[38,'挥拍','Swing'],[40,'场地','Court']],
+ car:[[11,'道路','Road'],[14,'车身','Bodywork']],
+ noir:[[0,'第一支','Film 01',1],[0,'第二支','Film 02',2],[0,'第三支','Film 03',3]],
+ reel:[[12,'汽车','Auto'],[33,'运动','Sport'],[50,'舞台','Stage'],[58,'纪实','Documentary'],[98,'婚礼','Wedding']]
+};
+function longRead(id){
+ const cues=cueMap[id]||[],fid=['tennis','car'].includes(id)?'reel':id;
+ const s=cues.map(([at,cn,eng,n])=>'<button data-film="'+fid+'" data-episode="'+(n||1)+'" data-at="'+at+'">'+icon('play')+say(cn,eng)+'<time>'+(n?['00:35','00:30','00:32'][n-1]:clock(at))+'</time></button>').join('');
+ return '<section class="notes" id="notes"><div><h3>'+say('创作笔记','Notes')+'</h3>'+(s?'<div class="cueList">'+s+'</div>':'')+'</div><div class="reading">'+notes[id].map(paragraph).join('')+'</div></section>'
+}
+
+let group='all',detailId='';
+const groups=(say=(zh,eng)=>en?eng:zh)=>({all:say('全部','All'),AI:say('AI 影像','AI films'),cinema:say('电影','Cinema'),brand:say('商业','Commercial'),doc:say('纪录与公益','Documentary'),music:say('艺人与音乐','Music'),reel:'Showreel'});
+function profile(){
+ const S=say;
+ return '<div class="identity"><div class="overline">KUALA LUMPUR　 /　 MALAYSIA</div><h2>'+S('方世杰','Shijie Fang')+'<span>'+S('SHIJIE FANG','方世杰')+'</span></h2><div class="profession">'+S('AI 影像创作者 · 导演 · 摄影师','AI filmmaker · Director · Cinematographer')+'</div><p>'+S('能独立完成 AI 视频全流程，从改编歌曲、写分镜到生成镜头、对口型和调色。为艺人赖宇涵制作的三支 AI 歌曲改编短片，单条播放量均超过 100 万，其中两支超过 150 万（截至 2026 年 10 月 23 日）。','Produces AI video end to end, from song adaptation and storyboards to shot generation, lip-sync and colour. Three AI music parodies made for entertainer Jaspers Lai each passed one million views, two of them 1.5 million, by 23 October 2026.')+'</p><p>'+S('实拍经验同样扎实：执导老挝 6·26 国际禁毒论坛官方开幕片，在电影《一路金喜》中负责第三机位、无人机摄影和幕后记录。','Equally at home on set: directed the official opening film for the June 26 Forum in Laos, and worked on 一路金喜 as third camera, drone and behind-the-scenes shooter.')+'</p><div class="cv-links"><a class="pdf" href="'+file(S('resume-zh.pdf','resume-en.pdf'))+'" download="'+S('方世杰-简历.pdf','Shijie-Fang-Resume.pdf')+'">'+S('下载简历 PDF','Download résumé')+'</a>'+ext(drive,S('作品档案','Archive'))+ext(mv,'AI MV · Bilibili')+'</div></div><aside class="proof"><button class="cvPlayer" data-film="reel"><img src="'+file('reel.jpg')+'" alt=""><b class="whiteplay">'+icon('play')+'</b><span>SHOWREEL　·　02:00</span></button><div class="line-actions">'+ext(original,'Showreel · Google Drive')+ext(ig,'HAZE · Instagram')+'</div></aside>'
+}
+function drawProjects(){
+ const list=cases(),g=groups(),cards=list.filter(p=>group==='all'||p[1]===group);
+ const seen=cards.filter(p=>moments[p[0]]),credits=cards.filter(p=>!moments[p[0]]);
+ const line=([key,category,date,name,role])=>'<a class="caseLine" href="#project/'+key+'"><span class="caseArt"><img alt="" loading="lazy" src="'+(['haze','stage','breath','laos'].includes(key)?cover(key):file('still-'+key+(key==='noir'||key==='car'?0:1)+'.jpg'))+'"></span><span class="caseName"><b>'+name+'</b><small>'+g[category]+'</small></span><span class="caseRole">'+role+'</span><time>'+date+'</time><i>'+icon('next')+'</i></a>';
+ const credit=([key,,date,name,role])=>'<a class="caseLine credit" href="#project/'+key+'"><span class="caseName"><b>'+name+'</b><small>'+role+'</small></span><time>'+date+'</time></a>';
+ const part=(title,rows,kind='')=>rows.length?'<h3 class="listHead">'+title+'</h3><div class="cases '+kind+'">'+rows.join('')+'</div>':'';
+ $('#resumeRows').innerHTML='<div id="genres">'+Object.entries(g).map(([id,title])=>'<button type="button" data-genre="'+id+'" aria-pressed="'+(group===id)+'">'+title+'</button>').join('')+'</div>'+part(say('合作与剧组经历','Credits'),credits.map(credit),'creditGrid')+part(say('可观看的作品','Work to watch'),seen.map(line));
+ all('[data-genre]').forEach(b=>b.onclick=()=>{group=b.dataset.genre;drawProjects();$('[data-genre="'+group+'"]')?.focus({preventScroll:true})})
+}
+function project(id){
+ const S=say,g=groups(),items=cases(),c=items.find(x=>x[0]===id);
+ if(!c)return;
+ const [key,cat,date,name,role,story,craft,result]=c;
+ const series=projectOrder?projectOrder.map(key=>items.find(p=>p[0]===key)):items,idx=series.indexOf(c);
+ const next=series[(idx+1)%series.length],prev=series[(idx+series.length-1)%series.length];
+ const fid=['car','tennis'].includes(key)?'reel':key,has=!!moments[key],t=key==='car'?10.9:key==='tennis'?33:0;
+ const play=(time=0,part=1)=>'data-film="'+fid+'" data-at="'+time+'" data-episode="'+part+'"';
+ const action=has?'<button class="casePlay" '+play(t)+'>'+icon('play')+S(t?'播放对应片段':'播放作品',t?'Play excerpt':'Play film')+'</button>':key==='hazeSocial'?ext(ig,S('在 Instagram 观看','Watch on Instagram')):key==='bao'?ext('https://www.tiktok.com/@baoyagu/video/7714680554527919368',S('第二集','Part 2'))+ext('https://www.tiktok.com/@baoyagu/video/7716483411770101000',S('第三集','Part 3')):'';
+ const body=has?'<div class="stills '+(vertical(fid)?'verticalShots':'')+'">'+moments[key].map((at,n)=>{
+   const cut=key==='noir'?'FILM 0'+(n+1):clock(at);
+   return '<button '+play(at,key==='noir'?n+1:1)+' aria-label="'+S('播放','Play ')+name+' · '+cut+'"><img alt="" src="'+file('still-'+key+n+'.jpg')+'"><span>'+icon('play')+cut+'</span></button>'
+ }).join('')+'</div>':'';
+ const link=(p,dir)=>'<a href="#project/'+p[0]+'"><small>'+S(dir?'下一个项目':'上一个项目',dir?'Next project':'Previous project')+'</small>'+p[3]+'</a>';
+ const panel=$('#project');detailId=id;
+ panel.innerHTML='<div class="projectTop"><a id="toOrigin" href="#'+originPage+'">'+icon('prev')+(originPage==='home'?S('返回首页','Home'):originPage==='works'?S('返回作品','Films'):(cvTab===1?S('返回工作经历','Experience'):cvTab===2?S('返回教育与技能','Education & skills'):S('返回项目列表','Projects')))+'</a><span>'+g[cat]+'　 /　'+date+'</span></div><article class="caseDetail'+(has?'':' textOnly')+'"><div class="caseText"><div class="caseHead"><div class="overline">'+role+'</div><h2>'+name+'</h2></div><div><p>'+story+'</p><div class="practice"><h3>'+S(key==='festival'?'影像内容':'负责内容',key==='festival'?'Footage':'Contribution')+'</h3><p>'+craft+'</p></div>'+(result?'<div class="takeaway">'+result+'</div>':'')+'<div class="actions">'+action+(key==='reel'?ext(original,'Google Drive'):'')+(has&&notes[key]?'<button data-notes aria-controls="notes">'+say('创作笔记','Notes')+'</button>':'')+'</div></div></div>'+body+'</article>'+(notes[key]?longRead(key):'')+(series.length>1?'<div class="nextCase">'+link(prev,false)+link(next,true)+'</div>':'');
+ document.title=name+' · '+S('方世杰','Shijie Fang');
+ if(!reduce&&panel.animate)panel.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
+}
+
+let cvTab=0;
+const drive='https://drive.google.com/drive/folders/1XQdOX9sluyHb0gcXG2BGDmc08Ha8FCrr',mv='https://www.bilibili.com/video/BV11bHt6kEMR/',ig='https://www.instagram.com/reel/DebvVMtiaLy/',original='https://drive.google.com/file/d/1KkCB2DYlBnVW5RoTiXMQkA_Ens1-UVG4/view';
+function bio(){
+ const S=say,watch=(key,n,t=0)=>'<button data-film="'+key+'" data-at="'+t+'">'+icon('play')+' '+n+'</button>';
+ const sections=[[S('项目经历','Projects'),[]],
+ [S('工作与实习','Experience'),[
+ [S('云南留白文化传播有限公司','Liubai · Yunnan'),S('编导、摄像、后期实习','Production intern'),'2025.01 – 05',S('联合执导并拍摄与云南广播电视台合作的反诈公益片，参与脚本和后期制作。','Co-directed and filmed an anti-fraud campaign with Yunnan TV, from script to post.')],
+ [S('云南广播电视台国际频道','Yunnan TV International'),S('编导、摄像与后期','Direction, camera & post'),'2023.12 – 2024.12',S('为国际受众策划、拍摄和剪辑新闻与纪录片。','Planned, shot and edited news and documentaries for international audiences.'),watch('river',S('大河安澜 · 节选','Along the Mekong · Excerpt'))],
+ [S('云南噪影文化传播','Zaoying · Yunnan'),S('摄像、后期实习','Camera & post intern'),'2023.06 – 12',S('参与汽车、电子和教育行业商业片，结合实拍与二维、三维特效。','Commercial production for automotive, electronics and education clients, integrating live action with 2D and 3D effects.')],
+ [S('云南发条文化传播','Fatiao · Yunnan'),S('编导、摄像、后期实习','Production intern'),'2023.01 – 06',S('使用 Blender 预演实拍场景，为纪录片和公益广告制作动画与视效。','Blender previsualisation, animation and effects for documentaries and public service ads.')]
+ ]],
+ [S('教育与技能','Education & skills'),[
+ [S('马来西亚国民大学','Universiti Kebangsaan Malaysia'),S('创意媒体技术硕士 · 在读','Master of Creative Media Technology'),'2025.09 – 2027.02',S('预计 2027 年 2 月毕业，GPA 3.8 / 4.0。以虚构品牌为案例，研究 AI 广告中的语义、视觉和时间一致性。','Expected February 2027, GPA 3.8 / 4.0. Research on semantic, visual and temporal consistency in AI commercials using a fictional brand.'),watch('noir','NOIR NOODLES')],
+ [S('昆明理工大学','Kunming University of Science and Technology'),S('动画学士','Animation'),'2019.09 – 2023.07',S('动画、摄影、剪辑、合成、网页设计与多媒体制作。','Animation, photography, editing, compositing, web design and multimedia production.')],
+ [S('AI 视频制作','AI video'),S('脚本、分镜、生成与合成','Script to delivery'),'AI',S('商业项目使用即梦、可灵与 Higgsfield。独立完成参考图和关键帧设计、镜头筛选、口型同步及后期制作。','Jimeng, Kling and Higgsfield in commercial work. Reference design, keyframes, shot selection, lip-sync and post.'),watch('haze',S('看不到','Can’t See'))],
+ [S('拍摄与后期','Production'),S('摄影、航拍、剪辑与调色','Camera, aerials, edit & colour'),'POST',S('熟练使用 DaVinci Resolve、Premiere Pro 和 CapCut。使用 After Effects 制作动效，使用 Blender 进行预演与视效制作。','DaVinci Resolve, Premiere Pro and CapCut. After Effects for motion graphics, Blender for previsualisation and effects.')],
+ [S('语言','Languages'),S('中文、英语','Chinese & English'),'IELTS',S('中文母语，英语雅思 5.5。','Native Chinese, English IELTS 5.5.')]
+ ]]];
+ $('#about').innerHTML='<div class="profile">'+profile()+'</div><section id="creds">'+degree()+'<div>'+steps()+kit()+'</div></section><div class="cv-tabs"></div><div id="resumeRows"></div>';
+ function rows(){
+  [...$('.cv-tabs').children].forEach((b,i)=>{b.classList.toggle('chosen',i===cvTab);b.setAttribute('aria-pressed',String(i===cvTab))});
+  if(!cvTab){drawProjects();return}if(cvTab===1){$('#resumeRows').innerHTML=jobRows();return}
+  $('#resumeRows').innerHTML=sections[cvTab][1].map(([a,b,c,p,actions],i)=>'<details '+(i===0?'open':'')+'><summary class="listline"><b>'+a+'</b><span>'+b+'</span><small>'+c+'</small></summary><p>'+p+'</p><div class="line-actions">'+(actions||'')+'</div></details>').join('')
+ }
+ $('.cv-tabs').replaceChildren(...sections.map(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{cvTab=i;rows()};return b}));rows()
+}
+if(window.history&&'scrollRestoration' in window.history)window.history.scrollRestoration='manual';
+let inView=true;
+function buttons(){
+ $('#motion').innerHTML=icon(intro.paused?'play':'pause');$('#sound').innerHTML=icon(intro.muted?'mute':'volume');
+ label($('#motion'),intro.paused?say('播放背景','Play background'):say('暂停背景','Pause background'));
+ label($('#sound'),intro.muted?say('开启声音','Unmute'):say('关闭声音','Mute'));
+ document.body.classList.toggle('still',intro.paused)
+}
+function sync(){
+ if(page==='home'&&!viewer.open&&!reach.open&&!finder.open&&!paused&&!document.hidden&&inView)intro.play().catch(buttons);else intro.pause();
+ buttons()
+}
+intro.onplay=buttons;intro.onpause=buttons;
+$('#motion').onclick=()=>{paused=!intro.paused;sync()};
+$('#sound').onclick=()=>{intro.muted=!intro.muted;if(!intro.muted)paused=false;sync()};
+document.addEventListener('visibilitychange',sync);
+function render(){
+ document.documentElement.lang=en?'en':'zh-CN';$('#lang').textContent=en?'中':'EN';label($('#lang'),en?'切换中文':'Switch to English');
+ all('[data-t]').forEach(e=>e.textContent=txt(copy[e.dataset.t]));
+ for(const k of ['back','forward','prior','after'])label($('#'+k),txt(copy[k]));
+ all('.dismiss').forEach(b=>label(b,txt(copy.close)));
+ $('#proof').innerHTML=proof();$('#lab').innerHTML=lab();rail.replaceChildren(...works.map(tile));catalog();bio();dashboard();buttons();translateTools();requestAnimationFrame(arrows);
+}
+function route(){
+ const tag=location.hash.slice(1);
+ const id=tag.startsWith('project/')?tag.slice(8):'';
+ const next=id&&cases().some(p=>p[0]===id)?'project':['home','works','about'].includes(tag)?tag:'home';
+ const was=page;
+ stopTiles();
+ if(finder.open)finder.close();
+ if(next==='project'&&was!=='project'){originPage=was||'about';originTop=scrollY;originId=id}
+
+ if(next==='project'&&was!=='project'){
+  projectOrder=was==='works'?all('#catalog article').map(el=>el.dataset.film):
+    was==='home'?works.map(w=>w.id):was==='about'&&!cvTab?all('a.caseLine').map(a=>a.hash.slice(9)):null;
+ }
+ if(viaSearch||!projectOrder?.includes(id))projectOrder=null;
+ viaSearch=false;
+ if(next==='project')project(id);else document.title='方世杰 · Shijie Fang — Film & AI';
+ 
+ if(viewer.open){viewer.close();lastTile=null}if(reach.open)reach.close();
+ page=next;inView=true;all('main').forEach(m=>m.hidden=m.id!==page);all('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+(page==='project'?originPage:page));a.classList.contains('active')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ const restoring=was==='project'&&next===originPage;
+ window.scrollTo(0,restoring?originTop:0);sync();requestAnimationFrame(()=>{arrows();moveNav();scrollState()});
+ if(next==='project')$('#project').focus({preventScroll:true});
+ if(restoring)$('#'+page+' a[href="#project/'+originId+'"]')?.focus({preventScroll:true});
+}
+window.addEventListener('hashchange',route);
+$('#lang').onclick=()=>{en=1-en;render();if(page==='project')project(detailId)};
+$('#contact').onclick=()=>{
+ $('#reachContent').innerHTML='<p class="overline">SHIJIE FANG</p><h2>'+say('项目与工作联系','Get in touch')+'</h2><a id="email" href="mailto:'+email+'">'+email+'</a><button id="copyMail">'+icon('copy')+'</button><div id="copyNotice" role="status"></div><div class="links">'+ext(bili,'Bilibili')+ext('https://www.instagram.com/faj0529/','Instagram')+'</div>';
+ label($('#copyMail'),say('复制邮箱','Copy email'));
+ $('#copyMail').onclick=async()=>{try{await navigator.clipboard.writeText(email);$('#copyNotice').textContent=say('邮箱已复制','Email copied')}catch{const range=document.createRange();range.selectNodeContents($('#email'));getSelection().removeAllRanges();getSelection().addRange(range);$('#copyNotice').textContent=say('邮箱已选中，可手动复制','Address selected. Copy to clipboard.')}};
+ reach.setAttribute('aria-label',txt(copy.contact));reach.showModal();sync()
+};
+reach.onclick=e=>{if(e.target===reach){const r=reach.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)reach.close()}};
+reach.onclose=sync;
+all('.dismiss').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function details(){
+ const w=byId(current);let actions='';$('#nowPlaying').textContent=txt(w.title);
+ if(page!=='project'||detailId!==current)actions+='<a href="#project/'+current+'">'+say('项目详情','Project details')+'</a>';
+ const chapters=current==='reel'?stops:[];
+ for(const [time,zh,eng] of chapters)actions+='<button data-seek="'+time+'">'+clock(time)+' '+say(zh,eng)+'</button>';
+ if(current==='noir')for(let i=1;i<=3;i++)actions+='<button data-part="'+i+'" class="'+(part===i?'chosen':'')+'">Film 0'+i+' · '+['00:35','00:30','00:32'][i-1]+'</button>';
+ if(current==='reel')actions+=ext('https://drive.google.com/file/d/1KkCB2DYlBnVW5RoTiXMQkA_Ens1-UVG4/view',say('简历原片','Original reel'));
+ if(current==='river')actions+='<button id="credit">'+say('查看原片署名','View film credit')+'</button>';
+ $('#prior').disabled=$('#after').disabled=order.length<2;$('#counter').innerHTML='<b>'+String(order.indexOf(current)+1).padStart(2,'0')+'</b> / '+String(order.length).padStart(2,'0');
+ $('#details').innerHTML='<div><div class="category">'+txt(w.type)+'</div><h2>'+txt(w.title)+'</h2><div class="meta">'+txt(w.role)+'</div></div><div><p>'+txt(w.desc)+'</p><div class="links">'+actions+'</div></div>';
+ if($('#credit'))$('#credit').onclick=()=>{const img=document.createElement('img');img.className='cover';img.alt='剪辑 方世杰（实习）';img.src=file('credit.jpg');$('#credit').replaceWith(img)};
+ viewer.setAttribute('aria-label',txt(w.title));film.setAttribute('aria-label',txt(w.title));
+}
+function show(id,num=1){
+ const entering=!viewer.open;
+ if(entering){
+  stopTiles();order=page==='works'?all('#catalog .tile').map(x=>x.dataset.film):works.map(w=>w.id);
+  if(!order.includes(id))order=[id,...order.filter(k=>k!==id)];
+  viewer.showModal();sync()
+ }
+ if(!order.includes(id))order.push(id);
+ current=id;part=num;film.onloadedmetadata=null;details();$('#encore').hidden=true;
+ $('#trouble').hidden=true;viewer.classList.toggle('portrait',vertical(id));
+ film.poster=file(media(id,num)+'.jpg');film.src=file(media(id,num)+'.mp4');
+ openMotion(entering);
+ film.play().catch(()=>{});viewer.scrollTop=0;
+}
+viewer.onclose=()=>{if(viewer.open)return;film.onloadedmetadata=null;touch=null;setTheater(false);$('#encore').hidden=true;film.pause();film.removeAttribute('src');film.load();current='';sync();if(lastTile&&lastTile.isConnected&&!lastTile.closest('main[hidden]'))lastTile.focus({preventScroll:true})};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-film],[data-seek],[data-part]');if(!b)return;
+ if(b.dataset.film){if(!viewer.open)lastTile=b;show(b.dataset.film,Number(b.dataset.episode||1));if(b.dataset.at)seekFilm(Number(b.dataset.at))}
+ else if(b.dataset.part)show(current,Number(b.dataset.part));
+ else{seekFilm(Number(b.dataset.seek));film.play().catch(()=>{})}
+});
+function seekFilm(time){
+ film.onloadedmetadata=null;
+ if(film.readyState)film.currentTime=time;
+ else film.onloadedmetadata=()=>{film.onloadedmetadata=null;if(viewer.open)film.currentTime=time};
+}
+function step(d){if(order.length<2)return;show(order[(order.indexOf(current)+d+order.length)%order.length])}
+$('#prior').onclick=()=>step(-1);$('#after').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+ if(finder.open||!viewer.open||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(['ArrowUp','ArrowDown'].includes(e.key)&&e.target!==film){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}
+});
+let touch;
+film.addEventListener('touchstart',e=>{if(e.touches.length!==1){touch=null;return}const p=e.touches[0];touch=p.clientY<film.getBoundingClientRect().bottom-52?[p.clientX,p.clientY]:null},{passive:true});
+film.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+film.addEventListener('touchend',e=>{if(!touch||document.fullscreenElement||film.webkitDisplayingFullscreen||e.touches.length){touch=null;return}
+ const p=e.changedTouches[0],dy=p.clientY-touch[1];if(Math.abs(dy)>58&&Math.abs(dy)>1.45*Math.abs(p.clientX-touch[0]))step(dy<0?1:-1);touch=null},{passive:true});
+const features=['future','crowd','noir','festival'];
+const stops=[[0,'片头','Titles'],[6,'城市与汽车','City & auto'],[15,'产品与工艺','Product & craft'],[33,'运动','Sport'],[50,'舞台','Stage'],[58,'纪实','Documentary'],[98,'婚礼','Wedding'],[103,'人物与品牌','People & brands']];
+const pad=n=>String(n).padStart(2,'0'),clock=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60));
+let scene=0,position=12,ready=false;
+const slider=$('#slider'),inspect=$('#inspect'),screenBox=$('#screen'),spot=$('#spot');
+function sceneLabel(){
+ const id=features[scene],title=txt(byId(id).title);
+ $('#feature').textContent=title;
+ for(const el of [spot,$('.source')]){el.dataset.film=id;label(el,say('播放','Play ')+title)}
+ for(const [i,b] of [...$('#scenes').children].entries()){
+  b.setAttribute('aria-pressed',String(i===scene));b.classList.toggle('on',i===scene)
+ }
+}
+function selectScene(i){
+ scene=(i+features.length)%features.length;
+ const id=features[scene];
+ sceneLabel();
+
+ if(ready&&!reduce&&intro.animate){
+  if(intro.currentSrc&&intro.readyState>=2){
+   const swap=document.createElement('canvas');
+   swap.width=intro.videoWidth;swap.height=intro.videoHeight;
+   const ctx=swap.getContext('2d');
+   if(ctx){ctx.drawImage(intro,0,0);swap.className='old';swap.dataset.shot=screenBox.dataset.shot;screenBox.append(swap);
+    const a=swap.animate([{opacity:1},{opacity:0}],{duration:410,easing:'cubic-bezier(.26,.6,.28,1)'});a.onfinish=()=>swap.remove()}
+  }
+ }
+ screenBox.dataset.shot=id;
+ intro.poster=file(id+'-hero.jpg');intro.src=file(id+'-hero.mp4');
+ ready=true;sync()
+}
+function jump(t){
+ position=Math.max(0,Math.min(119.5,Math.round(t*2)/2));slider.value=position;
+ inspect.dataset.at=position;$('#stamp').textContent=clock(position);
+ $('#sample').style.backgroundPosition=sprite(position);
+ const preview=$('#sharp');
+ if(preview&&($('#explore').getBoundingClientRect().top<innerHeight||preview.getAttribute('src'))){
+  preview.classList.remove('visible');
+  clearTimeout(preview.timer);
+  preview.timer=setTimeout(()=>{
+   if(!preview.getAttribute('src')){preview.preload='auto';preview.src=file('reel.mp4')}
+   preview.onseeked=()=>{if(Math.abs(preview.currentTime-position)<.2)preview.classList.add('visible')};
+   preview.currentTime=position
+  },165)
+ }
+ $('#needle').style.left=(position/119.5*100)+'%';
+ slider.setAttribute('aria-valuetext',clock(position));
+ const chosen=chapter(position);
+ [...$('#stops').children].forEach((b,i)=>{b.classList.toggle('chosen',i===chosen);b.setAttribute('aria-pressed',String(i===chosen))})
+}
+function chapter(time){return stops.reduce((active,s,i)=>s[0]<=time?i:active,0)}
+function sprite(t){const i=Math.floor(Math.min(t,119.5)*2);return (i%12*100/11)+'% '+(Math.floor(i/12)*100/19)+'%'}
+function dashboard(){
+ $('#scenes').replaceChildren(...features.map((id,i)=>{
+  const b=document.createElement('button');b.innerHTML='<img alt="" src="'+file(id+'-hero.jpg')+'"><i></i>';label(b,say('切换到','Show ')+txt(byId(id).title));b.onclick=()=>selectScene(i);return b
+ }));
+ sceneLabel();
+ $('#stops').replaceChildren(...stops.map(([time,zh,eng])=>{
+  const b=document.createElement('button');b.innerHTML='<time>'+clock(time)+'</time><span>'+say(zh,eng)+'</span>'+icon('next');
+  b.onclick=()=>jump(time);return b;
+ }));
+ label(slider,say('预览实拍作品集','Preview showreel'));
+ const sheet='url("'+file('timeline.jpg')+'")';
+ $('#sample').style.backgroundImage=sheet;
+ $('#strip').replaceChildren(...Array.from({length:14},(_,i)=>{
+  const f=document.createElement('span');f.style.backgroundImage=sheet;f.style.backgroundPosition=sprite(4+i*8.5);return f
+ }));
+ jump(position);
+}
+slider.oninput=()=>jump(+slider.value);
+intro.ontimeupdate=()=>{
+ const node=$('#scenes').children[scene];if(node)node.style.setProperty('--time',100*intro.currentTime/(intro.duration||1)+'%')
+};
+film.ontimeupdate=()=>{
+ if(current!=='reel')return;
+ const n=chapter(film.currentTime);all('#details [data-seek]').forEach((b,i)=>b.classList.toggle('chosen',i===n))
+};
+film.onerror=()=>{if(!viewer.open||!current)return;const el=$('#trouble');el.hidden=false;el.textContent=say('无法加载影片。请使用浏览器打开完整解压后的网页。','Playback unavailable. Open the fully extracted site in a browser.')};
+function openMotion(entering){
+ if(reduce||!film.animate)return;
+ const b=lastTile?.getBoundingClientRect(),a=film.getBoundingClientRect();
+ if(!entering||!b||!a.width){film.animate([{opacity:.35,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:250});return}
+ const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
+ film.animate([{opacity:.16,transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(.84,b.width/a.width)+')',borderRadius:'30px'},{opacity:1,transform:'none',borderRadius:'0'}],{duration:470,easing:'cubic-bezier(.18,.83,.22,1)'})
+}
+function drag(el,isRail){
+ let gesture=null,skip=false,reset;
+ el.addEventListener('pointerdown',e=>{
+  if(e.button!==0||isRail&&e.pointerType!=='mouse')return;
+  clearTimeout(reset);skip=false;gesture={x:e.clientX,y:e.clientY,id:e.pointerId,offset:el.scrollLeft};
+ });
+ el.addEventListener('pointermove',e=>{
+  if(!gesture||gesture.id!==e.pointerId)return;
+  if(e.pointerType==='mouse'&&!e.buttons){end(e);return}
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.moved&&(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy)))return;
+  if(!gesture.moved){stopTiles();gesture.moved=true;el.setPointerCapture(e.pointerId);el.classList.add('dragging')}
+  if(isRail)el.scrollLeft=gesture.offset-dx;
+  else if(!reduce)screenBox.style.transform='translateX('+Math.max(-50,Math.min(50,dx*.16))+'px)'
+ });
+ function end(e){
+  if(!gesture||gesture.id!==e.pointerId)return;
+  if(gesture.moved){
+   skip=true;reset=setTimeout(()=>skip=false,300);
+   const dx=e.clientX-gesture.x;
+   el.classList.remove('dragging');screenBox.style.transform='';
+   if(!isRail&&e.type==='pointerup'&&Math.abs(dx)>40)selectScene(scene+(dx<0?1:-1));
+   if(isRail){const pitch=rail.children[1].offsetLeft-rail.children[0].offsetLeft;if(pitch)rail.scrollTo({left:Math.round(rail.scrollLeft/pitch)*pitch,behavior:reduce?'instant':'smooth'})}
+  }
+  gesture=null
+ }
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
+ el.addEventListener('click',e=>{if(skip){e.stopPropagation();e.preventDefault();skip=false}},true)
+}
+drag(spot,false);drag(rail,true);
+document.addEventListener('keydown',e=>{
+ if(finder.open)return;
+ if(page==='project'&&!viewer.open&&!reach.open&&e.key==='Escape'){location.hash='#'+originPage;return}
+ if(e.altKey||e.metaKey||e.ctrlKey||reach.open||e.target===slider||e.target===film)return;
+ const dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+ if(viewer.open){
+  if(dir){e.preventDefault();step(dir)}
+  if(e.code==='KeyK'||(e.code==='Space'&&e.target.tagName!=='BUTTON')){e.preventDefault();film.paused?film.play().catch(()=>{}):film.pause()}
+ }else if(page==='home'&&inView&&dir&&!rail.contains(e.target)){
+  e.preventDefault();selectScene(scene+dir)
+ }
+});
+function scrollState(){
+ document.body.classList.toggle('down',scrollY>32);
+ const next=page==='home'&&scrollY<$('.hero').offsetHeight-64;
+ if(!next&&inView&&page==='home')jump(position);if(next!==inView){inView=next;sync()}
+ if(!reduce)screenBox.style.translate='0 '+Math.min(Math.max(0,scrollY)*.08,36)+'px'
+}
+window.addEventListener('scroll',scrollState,{passive:true});
+if(!reduce&&typeof IntersectionObserver!=='undefined'){
+ const reveal=new IntersectionObserver(entries=>entries.forEach(x=>{
+  if(x.isIntersecting){x.target.animate([{opacity:0,transform:'translateY(36px)'},{opacity:1,transform:'none'}],{duration:690,easing:'cubic-bezier(.2,.82,.2,1)'});reveal.unobserve(x.target)}
+ }),{threshold:.08});
+ reveal.observe($('#explore'))
+}
+let projectOrder=null,viaSearch=false;
+let originPage='about',originTop=0,originId='',rowsView=false;
+const finder=$('#finder'),query=$('#query');
+const moveNav=(item=$('nav a.active'))=>{
+ const ink=$('#navInk');if(!item?.offsetWidth){ink.style.opacity='0';return}
+ ink.style.opacity='1';ink.style.width=item.offsetWidth+'px';ink.style.transform='translateX('+item.offsetLeft+'px)'
+};
+all('nav a').forEach(b=>{b.onpointerenter=()=>moveNav(b);b.onfocus=()=>moveNav(b);b.onblur=()=>moveNav()});
+$('#navigation').onpointerleave=()=>moveNav();
+window.addEventListener('resize',()=>moveNav());
+function switchView(rows){
+ rowsView=rows;$('#catalog').classList.toggle('listView',rows);
+ $('#asGrid').setAttribute('aria-pressed',!rows);$('#asRows').setAttribute('aria-pressed',rows);
+ if(!reduce)all('#catalog article').forEach((b,i)=>b.animate?.([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:Math.min(i*32,168),fill:'backwards',easing:'ease-out'}))
+}
+$('#asGrid').onclick=()=>switchView(false);$('#asRows').onclick=()=>switchView(true);
+function translateTools(){
+ label($('#find'),say('查找项目','Find projects')+'  ⌘ K');label($('#asGrid'),say('封面视图','Cover view'));label($('#asRows'),say('列表与职责','List and credits'));
+ label(finder,say('项目搜索','Project search'));query.placeholder=say('搜索作品、公司或职责','Search work, companies or roles');label(query,query.placeholder);
+ label($('#navigation'),say('主导航','Main navigation'));label($('#contact'),txt(copy.contact));switchView(rowsView);setTheater(false);requestAnimationFrame(()=>moveNav())
+}
+function normal(s){return s.normalize('NFKC').toLowerCase().replace(/[\s·’'.-]/g,'')}
+function results(raw){
+ const terms=raw.trim().split(/\s+/).map(normal).filter(Boolean);
+ const alias={film1:'航拍 空拍 无人机 BTS aerials drone cinematic',film2:'BTS 电影',haze:'看不到 HAZE AI MV',jaspers:'Jaspers Lai 暴牙菇 赖宇涵 口型',noir:'硕士研究 一致性 UKM 食品 广告',car:'理想汽车 Li Auto 产品',breath:'纳爱斯 大广赛 牙膏 一等奖',reel:'集锦 实拍 混剪',concert:'任贤齐 齐迹 舞台 幕后'};
+ const other=cases(1-en),local=groups(),alternate=groups((zh,eng)=>en?zh:eng);
+ const items=cases().map(([id,k,d,n,r,story,craft,result],i)=>({id,title:n,sub:r,kind:local[k],text:[n,r,local[k],alternate[k],...other[i].slice(3),d,k,alias[id]||'',story,craft,result].join(' ')}));
+ employers.forEach(([name,role,date,text],i)=>items.push({id:'job'+i,title:txt(name),kind:say('工作与实习','Experience'),sub:txt(role),text:[...name,...role,date,...text].join(' ')}));
+ const matches=items.filter(e=>terms.every(t=>t==='ai'||t==='aigc'?/(?:^|[^a-z])ai(?:gc)?(?![a-z])/i.test(e.text):normal(e.text).includes(t)));
+ return terms.length?matches:items.slice(0,8)
+}
+function findItems(){
+ const list=results(query.value);
+ $('#found').textContent=query.value.trim()?say('找到 '+list.length+' 项',list.length+' results'):say('精选项目','Selected projects');
+ $('#matches').innerHTML=list.length?list.map(({id,title,sub,kind})=>'<button data-result="'+id+'"><span><b>'+title+'</b><small>'+sub+'</small></span><em>'+kind+'</em>'+icon('next')+'</button>').join(''):'<p>'+say('试试“摄影”“AI”或“云南”。','Try “camera”, “AI” or “Yunnan”.')+'</p>';
+ all('[data-result]').forEach(b=>b.onclick=()=>openResult(b.dataset.result))
+}
+function openResult(key){
+ finder.close();
+ if(key.startsWith('job')){
+  cvTab=1;bio();location.hash='#about';
+  const focusJob=()=>{const job=all('.job')[+key.slice(3)];if(job){job.open=true;job.scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'});job.firstChild.focus({preventScroll:true})}};
+  if(page==='about')focusJob();else window.addEventListener('hashchange',()=>requestAnimationFrame(focusJob),{once:true});
+ }else{
+  viaSearch=true;location.hash='#project/'+key;
+  if(page==='project'&&detailId===key){viaSearch=false;window.scrollTo(0,0)}
+ }
+}
+function search(){if(viewer.open||reach.open)return;stopTiles();query.value='';findItems();if(!finder.open)finder.showModal();query.focus();sync()}
+$('#find').onclick=search;query.oninput=findItems;finder.onclose=sync;
+finder.onclick=e=>{if(e.target===finder){const r=finder.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finder.close()}};
+finder.onkeydown=e=>{
+ if(e.isComposing)return;
+ const bs=all('[data-result]'),i=bs.indexOf(document.activeElement);
+ if(e.key==='Enter'&&e.target===query){e.preventDefault();bs[0]?.click()}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const next=i+(e.key==='ArrowDown'?1:-1);(next<0?query:bs[next]||bs[0]||query).focus()}
+};
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search();return}
+ if(e.metaKey||e.ctrlKey||e.altKey||viewer.open||finder.open||reach.open)return;
+ if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();search()}
+ if(page==='project'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  const links=all('.nextCase a');if(links.length){e.preventDefault();links[e.key==='ArrowRight'?1:0].click()}
+ }
+ if(rail.contains(e.target)&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  const t=e.target.closest('article');if(!t)return;
+  const adj=e.key==='ArrowLeft'?t.previousElementSibling:t.nextElementSibling;
+  if(adj){e.preventDefault();adj.querySelector(e.target.closest('a')?'a':'button').focus()}
+ }
+});
+document.addEventListener('click',e=>{
+ const jump=e.target.closest('[data-notes]');
+ if(jump){$('#notes').scrollIntoView({behavior:reduce?'instant':'smooth'});$('#notes').setAttribute('tabindex','-1');$('#notes').focus({preventScroll:true})}
+ const home=e.target.closest('header a,footer a');
+ if(home?.hash&&home.hash===location.hash)window.scrollTo({top:0,behavior:reduce?'instant':'smooth'})
+});
+function setTheater(on){
+ viewer.classList.toggle('wide',on);$('#theater').setAttribute('aria-pressed',String(on));
+ label($('#theater'),on?say('显示作品介绍','Show film notes'):say('专注观看','Theater mode'));
+ viewer.scrollTop=0
+}
+$('#theater').onclick=()=>setTheater($('#theater').getAttribute('aria-pressed')!=='true');
+function nextFilm(){
+ const other=order[(order.indexOf(current)+1)%order.length];
+ return current==='noir'&&part<3?{id:'noir',n:part+1}:{id:other,n:1}
+}
+film.onended=()=>{
+ if(!viewer.open)return;
+ const {id,n}=nextFilm();
+ $('#upNext').hidden=!id||id===current&&n===part;
+ if(id){$('#nextName').textContent=txt(byId(id).title)+(id==='noir'?' · 0'+n:'');$('#nextImage').src=id==='noir'?file(media(id,n)+'.jpg'):cover(id)}
+ $('#encore').hidden=false
+};
+film.onplay=()=>$('#encore').hidden=true;
+film.onseeking=()=>$('#encore').hidden=true;
+$('#replay').onclick=()=>{film.currentTime=0;film.play().catch(()=>{})};
+$('#upNext').onclick=()=>{const {id,n}=nextFilm();if(id)show(id,n)};
+const hero=$('.hero');
+spot.onpointermove=e=>{
+ if(reduce||e.pointerType!=='mouse')return;
+ const box=spot.getBoundingClientRect();
+ $('#cursorPlay').style.left=Math.min(box.width-44,Math.max(44,e.clientX-box.left))+'px';
+ $('#cursorPlay').style.top=Math.min(box.height-44,Math.max(44,e.clientY-box.top))+'px'
+};
+spot.onpointerleave=()=>{$('#cursorPlay').style.left='';$('#cursorPlay').style.top=''};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTiles()});
+
+intro.muted=true;
+render();selectScene(0);route();scrollState();
+
+
+})();

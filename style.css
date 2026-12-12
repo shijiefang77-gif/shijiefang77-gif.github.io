@@ -590,6 +590,9 @@ dialog[open]:not(#viewer){animation:sheet .3s var(--smooth)}
 .creditGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw;border-bottom:0}
 .caseLine.credit{grid-template-columns:minmax(0,1fr) auto;padding:15px 0}
 .credit .caseName b{font-size:clamp(1.02rem,1.22vw,1.5rem)}
+.caseLine time{white-space:nowrap}.when{display:none}
+@media(max-width:940px){.caseLine.credit time{display:block}.when{display:inline;white-space:nowrap}}
+.credit .caseName em{font:400 .9rem/1.4 var(--face);color:#bababa;letter-spacing:0}
 /* Projects without footage read as a page of text */
 .caseDetail.textOnly{align-items:start;min-height:0}
 .textOnly .caseText{grid-column:1/-1;display:grid;grid-template-columns:4fr 5.4fr;gap:5vw}
@@ -602,7 +605,7 @@ dialog[open]:not(#viewer){animation:sheet .3s var(--smooth)}
 @media(max-width:680px){
  #proof{padding-bottom:34px;gap:20px 18px}#proof a{padding-top:12px}#proof b{font-size:1.22rem}#proof span{font-size:.82rem}
  .creditGrid{grid-template-columns:1fr}.caseLine.credit{padding:13px 0}
- .credit .caseName small{display:block}.caseLine.credit time{display:block}
+ .credit .caseName small{display:block}.caseLine.credit time{display:block;white-space:nowrap}
  #catalog:not(.listView) article[data-film=reel] .frame{aspect-ratio:1.77}
 }
 

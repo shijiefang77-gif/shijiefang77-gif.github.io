@@ -604,8 +604,8 @@ dialog[open]:not(#viewer){animation:sheet .3s var(--smooth)}
 }
 @media(max-width:680px){
  #proof{padding-bottom:34px;gap:20px 18px}#proof a{padding-top:12px}#proof b{font-size:1.22rem}#proof span{font-size:.82rem}
- .creditGrid{grid-template-columns:1fr}.caseLine.credit{padding:13px 0}
- .credit .caseName small{display:block}.caseLine.credit time{display:block;white-space:nowrap}
+ .creditGrid{grid-template-columns:1fr}.caseLine.credit{grid-template-columns:1fr;padding:13px 0}
+ .credit .caseName small{display:block}.caseLine.credit time{display:block;white-space:nowrap;text-align:left}
  #catalog:not(.listView) article[data-film=reel] .frame{aspect-ratio:1.77}
 }
 
